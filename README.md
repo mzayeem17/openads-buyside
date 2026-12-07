@@ -1,12 +1,51 @@
 # OpenAds Buy Side
 
-**An MCP server for programmatic buyers, built with a publisher's eye: supply path audits, DSP campaign health, a deal report both sides can agree on, and Google Ads waste.**
+[![CI](https://github.com/mzayeem17/openads-buyside/actions/workflows/ci.yml/badge.svg)](https://github.com/mzayeem17/openads-buyside/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+![MCP server](https://img.shields.io/badge/MCP-server-teal.svg)
 
-*OpenAds by Zayeem.* Part of OpenAds: see also [OpenAds GAM](https://github.com/mzayeem17/openads-gam) and [OpenAds SpringServe](https://github.com/mzayeem17/openads-springserve). Built on [OpenAds core](https://github.com/mzayeem17/openads-core), [adstxt-manager](https://github.com/mzayeem17/adstxt-manager) and [schain-validator](https://github.com/mzayeem17/schain-validator).
+**Ask Claude where your programmatic budget is leaking. An open-source MCP server and CLI for media buyers: supply path optimization (SPO), DSP pacing and deal troubleshooting, and Google Ads waste, all from the reports you already export.**
 
-> Status: v0.1.1. Every tool works from report exports (CSV, TSV or JSON rows), so no DSP or Google Ads credentials are needed. Demo mode runs on synthetic data with no network.
+![OpenAds Buy Side](docs/social-preview.png)
 
-Buyers see half of every deal and half of every supply path. This server reads the reports you already export and adds what the sell side knows: who is really allowed to sell a site, why a deal stops spending, and which placements exist only to show ads.
+*OpenAds by Zayeem.* Part of the OpenAds family: [OpenAds GAM](https://github.com/mzayeem17/openads-gam), [OpenAds SpringServe](https://github.com/mzayeem17/openads-springserve), [OpenAds core](https://github.com/mzayeem17/openads-core), [adstxt-manager](https://github.com/mzayeem17/adstxt-manager) and [schain-validator](https://github.com/mzayeem17/schain-validator).
+
+> v0.1.1 · Read-only · No credentials: every tool works from a CSV, TSV or JSON export · Demo mode runs on synthetic data with no network
+
+## Why this exists
+
+A buyer sees half of every deal and half of every supply path. The DSP shows what you bid on and what you won. It does not show whether the seller was allowed to sell that site, how many resellers sat in between, or why a private deal that looks fine on your side never spends.
+
+The answers are on the sell side: in ads.txt, sellers.json, the supply chain object, and the checks a publisher's ad ops team runs every day. Most buying teams have no time to read those by hand for hundreds of sites and dozens of deals, so the money keeps going to resellers, dead deals and made-for-advertising pages.
+
+OpenAds Buy Side brings that sell-side knowledge to the buyer. It is built with a publisher's eye, and it does the cross-checking in seconds.
+
+## What it does for you
+
+| Your question | What you get | Tool |
+| --- | --- | --- |
+| "Which exchanges should I keep for each site?" | Every path checked against the publisher's ads.txt and the exchange's sellers.json. Unauthorised sellers, duplicate reseller routes and long chains flagged, with a keep / drop list per site | `supply_path_audit` |
+| "Will this campaign hit its budget?" | Pacing per line, an end-of-flight projection, the daily rate needed and the day the budget runs out | `dsp_pacing` |
+| "What changed this week?" | Win rate, bid rate and CPM by exchange or deal, this period against the last | `dsp_trends` |
+| "Why is this PMP or PG deal not spending?" | The step where each deal stops (no requests, not bidding, not winning) and what to ask the publisher to check | `dsp_deal_check` |
+| "The publisher says the deal is fine. Who is right?" | Both reports side by side: deal ID mismatches, a floor above your bid, blocked creatives, impression gaps, and one table both sides can read | `deal_debug` |
+| "Where is Google Ads wasting money?" | Search terms and Performance Max categories that take spend and never convert, the negative keywords to add, and placements on made-for-advertising sites, game apps and kids' content | `google_ads_*` |
+
+## Who it is for
+
+- **Programmatic traders and media buyers** running DV360, The Trade Desk, Amazon DSP or any DSP that exports a report.
+- **Agencies and in-house teams** that need an SPO list or a deal diagnosis without building a data pipeline.
+- **Paid search and Performance Max managers** who want a second opinion on wasted spend.
+- **Publisher ad ops** who want to send a buyer one clear table about a deal instead of a week of emails.
+
+## How it works
+
+1. Export a report from your DSP or Google Ads, the same one you already look at.
+2. Give the file to Claude (through MCP) or to the command line.
+3. The tool matches the columns for you, fetches the public ads.txt and sellers.json files where they are needed, and answers with a verdict first, then the evidence.
+
+Nothing is changed in any platform, and no login or API key is asked for.
 
 ## 60-second quick start (demo mode, no credentials)
 
@@ -117,7 +156,7 @@ uv run openads-buyside serve --profile trader      # MCP over stdio
 
 ## Limitations
 
-- Tested on synthetic exports shaped like DV360, The Trade Desk and Amazon DSP reports, and live against public ads.txt and sellers.json files. It has not been run on real DSP or Google Ads accounts. DSP API connectors are not built yet.
+- Works from report exports only. There are no DSP API connectors yet, so nothing is pulled from your account automatically.
 - `supply_path_audit` judges web inventory. Apps are listed as not checked: app-ads.txt needs the store listing, which a DSP report does not carry ([inapp-ad-debugger](https://github.com/mzayeem17/inapp-ad-debugger) does that lookup).
 - Without a seller ID column, a path is judged by exchange only. Without a schain column, hop counts are a lower bound.
 - The keep / drop list assumes a publisher's own account is the best route. Check deal terms and reach before blocking anything.
@@ -134,7 +173,11 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy src
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Sources and API versions are in [research-notes.md](research-notes.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## Feedback
+
+If a report from your DSP does not load, or a diagnosis looks wrong, please [open an issue](https://github.com/mzayeem17/openads-buyside/issues). A star helps other buyers find the project.
 
 ## License
 
