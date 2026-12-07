@@ -98,6 +98,10 @@ def read_table(
     text = read_input(source, (".csv", ".tsv", ".txt", ".json"))
     if not text.strip():
         raise TableError(f"the {what} is empty")
+    if (text.count("\ufffd") + text.count("\x00")) > len(text) / 20:
+        raise TableError(
+            f"the {what} is not a text file (a spreadsheet or archive?); export it as CSV first"
+        )
     notes: list[str] = []
     records = _records_from_json(text)
     if records is not None:
@@ -135,7 +139,7 @@ def read_table(
     columns = _detect(headers, aliases)
     missing = [f for f in required if f not in columns]
     if missing:
-        wanted = "; ".join(f"{f} (e.g. {', '.join(aliases[f][:3])})" for f in missing)
+        wanted = "; ".join(f"{f} (e.g. {', '.join(aliases[f][:2])})" for f in missing)
         raise TableError(
             f"the {what} has no column for: {wanted}. Columns found: {', '.join(headers[:25])}"
         )

@@ -119,3 +119,10 @@ def test_exchange_names_and_sites() -> None:
     assert site_domain("https://www.acme-news.example/path?x=1") == "acme-news.example"
     assert site_domain("com.contoso.streaming.tv") is None
     assert site_domain("1234567890") is None
+
+
+def test_a_binary_file_is_named_as_such(tmp_path: Path) -> None:
+    blob = tmp_path / "report.csv"
+    blob.write_bytes(bytes(range(128, 256)) * 8)
+    with pytest.raises(TableError, match="not a text file"):
+        read_table(str(blob), ALIASES)
