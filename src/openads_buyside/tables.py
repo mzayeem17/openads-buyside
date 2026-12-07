@@ -22,6 +22,12 @@ TOTAL_WORDS = ("total", "totals", "grand total", "summary")
 MAX_ROWS = 2_000_000
 
 
+def _is_total(cell: str) -> bool:
+    """A totals row: "Total", or the Google Ads form "Total: Account" / "Total: Search terms"."""
+    c = cell.strip().lower()
+    return c in TOTAL_WORDS or c.startswith(("total:", "total -", "totals:"))
+
+
 class TableError(ValueError):
     """The report cannot be used; the message says what is missing."""
 
@@ -148,7 +154,7 @@ def read_table(
     for raw in raw_rows:
         row = {canonical: (raw.get(header) or "").strip() for canonical, header in columns.items()}
         first = next(iter(raw.values()), "") if raw else ""
-        if not any(row.values()) or str(first).strip().lower() in TOTAL_WORDS:
+        if not any(row.values()) or _is_total(str(first)):
             skipped += 1
             continue
         rows.append(row)

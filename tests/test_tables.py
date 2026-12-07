@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from openads_buyside import gads
 from openads_buyside.exchanges import exchange_domain, is_domain, site_domain
 from openads_buyside.tables import TableError, date_order, day, micros, norm, num, read_table
 
@@ -127,3 +128,20 @@ def test_a_binary_file_is_named_as_such(tmp_path: Path) -> None:
     blob.write_bytes(bytes(range(128, 256)) * 8)
     with pytest.raises(TableError, match="not a text file"):
         read_table(str(blob), ALIASES)
+
+
+def test_google_ads_total_rows_are_not_read_as_data() -> None:
+    text = (
+        "Search terms report\n"
+        '"December 1, 2026 - December 7, 2026"\n'
+        "Search term,Match type,Added/Excluded,Ad group,Clicks,Impr.,CTR,Avg. CPC,Cost,"
+        "Conv. rate,Conversions,Cost / conv.\n"
+        'free hiking boots,Broad match,None,Ad group 1,"1,240","18,400",6.74%,0.52,644.80,0.00%,0.00,0.00\n'
+        "boot repair jobs,Phrase match,None,Ad group 1,96,900,10.67%,0.61,58.56,0.00%,0.00, --\n"
+        'Total: Search terms,,,,"1,336","19,300",6.92%,0.53,703.36,0.00%,0.00,0.00\n'
+        'Total: Account,,,,"1,336","19,300",6.92%,0.53,703.36,0.00%,0.00,0.00\n'
+    )
+    t = read_table(text, gads.SEARCH_TERMS, required=("term", "clicks"), what="search terms report")
+    assert [r["term"] for r in t.rows] == ["free hiking boots", "boot repair jobs"]
+    assert t.columns["status"] == "Added/Excluded" and t.columns["impressions"] == "Impr."
+    assert any("2 empty or total row" in n for n in t.notes)
