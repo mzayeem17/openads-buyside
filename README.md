@@ -4,7 +4,7 @@
 
 *OpenAds by Zayeem.* Part of OpenAds: see also [OpenAds GAM](https://github.com/mzayeem17/openads-gam) and [OpenAds SpringServe](https://github.com/mzayeem17/openads-springserve). Built on [OpenAds core](https://github.com/mzayeem17/openads-core), [adstxt-manager](https://github.com/mzayeem17/adstxt-manager) and [schain-validator](https://github.com/mzayeem17/schain-validator).
 
-> Status: v0.1.0. Every tool works from report exports (CSV, TSV or JSON rows), so no DSP or Google Ads credentials are needed. Demo mode runs on synthetic data with no network.
+> Status: v0.1.1. Every tool works from report exports (CSV, TSV or JSON rows), so no DSP or Google Ads credentials are needed. Demo mode runs on synthetic data with no network.
 
 Buyers see half of every deal and half of every supply path. This server reads the reports you already export and adds what the sell side knows: who is really allowed to sell a site, why a deal stops spending, and which placements exist only to show ads.
 
@@ -85,7 +85,7 @@ Column names are matched loosely (case, punctuation and units such as "(USD)" ar
 | `deal_debug` | Deal ID on both reports | Bid requests, Bids, Impressions, Floor, Average bid CPM, Bids below floor, Creative blocked |
 | Google Ads tools | The rows from `google_ads_queries`, or the same report exported from the Google Ads UI | |
 
-Exports from DV360, The Trade Desk and Amazon DSP load without a mapping in most cases. Exchange names such as "Index Exchange" are mapped to their ads.txt domain; pass `exchange_map` for names the tool does not know.
+Exports from DV360, The Trade Desk and Amazon DSP load without a mapping in most cases. The supply path audit needs each exchange's ads.txt domain. No vendor list is built in: pass `exchange_map`, a JSON object of exchange name → domain (for example `{"SSP One": "ssp-one.example"}`), or use a report whose exchange column already holds domains. Exchanges without a domain are reported as not verifiable and named in the output.
 
 ## With the official Google Ads MCP
 

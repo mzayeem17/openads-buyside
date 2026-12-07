@@ -411,7 +411,8 @@ def build(rt: Runtime) -> list[ToolSpec]:
         A seller / publisher ID column makes the check exact; a schain column gives real hop counts.
         max_sites: how many sites (by spend) to look up; each one is a network fetch.
         keep_per_site: how many paths to keep for each site.
-        exchange_map: JSON object of exchange name → ads.txt domain for names the tool does not know.
+        exchange_map: JSON object of exchange name → ads.txt domain. Needed when the report gives
+            exchange names rather than domains; no vendor list is built in.
         """
         if max_sites < 1 or keep_per_site < 1:
             raise ValueError("max_sites and keep_per_site must be at least 1")
