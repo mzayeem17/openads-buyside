@@ -1,6 +1,6 @@
 [project]
 name = "openads-buyside"
-version = "0.1.0"
+version = "0.1.1"
 description = "OpenAds Buy Side — an MCP server for programmatic buyers: supply path audits, DSP campaign health, cross-side deal debugging and Google Ads waste, with a publisher's eye."
 readme = "README.md"
 license = "MIT"

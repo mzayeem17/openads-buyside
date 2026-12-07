@@ -110,8 +110,9 @@ def test_files_are_read_but_not_secrets(tmp_path: Path) -> None:
 
 
 def test_exchange_names_and_sites() -> None:
-    assert exchange_domain("Index Exchange") == "indexexchange.com"
-    assert exchange_domain("  PUBMATIC ") == "pubmatic.com"
+    names = {"SSP One": "ssp-one.example"}
+    assert exchange_domain("  ssp-ONE ", names) == "ssp-one.example"
+    assert exchange_domain("SSP One") is None
     assert exchange_domain("ssp-one.example") == "ssp-one.example"
     assert exchange_domain("Mystery SSP") is None and exchange_domain("") is None
     assert exchange_domain("Mystery SSP", {"mystery ssp": "Mystery.Example"}) == "mystery.example"
