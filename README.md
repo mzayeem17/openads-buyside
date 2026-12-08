@@ -49,13 +49,10 @@ Nothing is changed in any platform, and no login or API key is asked for.
 
 ## 60-second quick start (demo mode, no credentials)
 
-Needs [uv](https://docs.astral.sh/uv/).
+It is on [PyPI](https://pypi.org/project/openads-buyside/), so there is nothing to clone. `uvx` comes with [uv](https://docs.astral.sh/uv/) and runs the tool in its own environment. If you prefer pip: `pip install openads-buyside`, then run the same commands without `uvx`.
 
 ```bash
-git clone https://github.com/mzayeem17/openads-buyside.git
-cd openads-buyside
-uv sync
-uv run openads-buyside call supply_path_audit '{"report": "demo"}'
+uvx openads-buyside call supply_path_audit '{"report": "demo"}'
 ```
 
 You get a verdict like:
@@ -69,13 +66,13 @@ followed by a keep / drop list per site. The data is synthetic: fictional publis
 Every tool takes `"demo"` as its report. To see the files behind the demo, or to use them as column templates:
 
 ```bash
-uv run openads-buyside demo export samples
+uvx openads-buyside demo export samples
 ```
 
 ### Use it from Claude Code
 
 ```bash
-claude mcp add openads-buyside -- uv run --directory /absolute/path/to/openads-buyside openads-buyside serve
+claude mcp add openads-buyside -- uvx openads-buyside serve
 ```
 
 ### Use it from Claude Desktop
@@ -85,10 +82,7 @@ Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config
 ```json
 {
   "mcpServers": {
-    "openads-buyside": {
-      "command": "uv",
-      "args": ["run", "--directory", "/absolute/path/to/openads-buyside", "openads-buyside", "serve"]
-    }
+    "openads-buyside": { "command": "uvx", "args": ["openads-buyside", "serve"] }
   }
 }
 ```
@@ -139,10 +133,10 @@ A CSV export from the Google Ads UI works the same way.
 ## Command line
 
 ```bash
-uv run openads-buyside tools                       # list the tools
-uv run openads-buyside call dsp_deal_check '{"report": "exports/dv360_daily.csv"}'
-uv run openads-buyside call deal_debug '{"publisher_report": "pub.csv", "buyer_report": "dsp.csv"}'
-uv run openads-buyside serve --profile trader      # MCP over stdio
+uvx openads-buyside tools                       # list the tools
+uvx openads-buyside call dsp_deal_check '{"report": "exports/dv360_daily.csv"}'
+uvx openads-buyside call deal_debug '{"publisher_report": "pub.csv", "buyer_report": "dsp.csv"}'
+uvx openads-buyside serve --profile trader      # MCP over stdio
 ```
 
 ## Safety
@@ -167,6 +161,8 @@ uv run openads-buyside serve --profile trader      # MCP over stdio
 ## Development
 
 ```bash
+git clone https://github.com/mzayeem17/openads-buyside.git
+cd openads-buyside
 uv sync
 uv run pytest --cov
 uv run ruff check . && uv run ruff format --check .
