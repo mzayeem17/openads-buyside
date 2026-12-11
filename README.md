@@ -177,4 +177,4 @@ If a report from your DSP does not load, or a diagnosis looks wrong, please [ope
 
 ## License
 
-MIT © Mohttashim Zayeem Chekan. OpenAds by Zayeem.
+MIT. OpenAds by Zayeem.
